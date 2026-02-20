@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#2D1B4E">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description"
+        content="Bellarosa - Katalog Paket Kue Lebaran Premium. Tersedia 8 pilihan paket kue kering & coklat berkualitas.">
+    <title>Bellarosa - Katalog Paket Kue Lebaran</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div id="root"></div>
+
+    <!-- ===== React 18 via unpkg (reliable UMD builds, global CDN) ===== -->
+    <script crossorigin src="https://unpkg.com/react@18.2.0/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+    <!-- Babel Standalone for JSX transform -->
+    <script src="https://unpkg.com/@babel/standalone@7.24.0/babel.min.js"></script>
+
+    <script type="text/babel" data-type="module">
+        const { useState, useEffect, useCallback, useMemo } = React;
+
+        // ===== DATA =====
+        const PRODUCTS = [
+            {
+                id: 1,
+                name: "Paket Platinum (Edisi Bunga)",
+                image: "Paket 1.jpeg",
+                items: ["Nastar", "Semprit Susu", "Putri Salju", "Mickey Cookies", "Putri Brillian", "Orange Cookies"],
+                dimensions: "330 × 235 × 60 mm",
+                weight: "1.000 Gram",
+                price: 55000,
+                badge: "Paket 1"
+            },
+            {
+                id: 2,
+                name: "Paket Dante Luxury (Pita)",
+                image: "Paket 2.jpeg",
+                items: ["Nastar", "Putri Salju", "Putri Brillian", "Crunchy Choco Ball / Balisto", "City Mini Rainbow / Choco Ball"],
+                dimensions: "290 × 255 × 60 mm",
+                weight: "1.000 Gram",
+                price: 55000,
+                badge: "Paket 2"
+            },
+            {
+                id: 3,
+                name: "Mubarak Premium Fancy",
+                image: "Paket 3.jpeg",
+                items: ["Putri Brillian", "Putri Salju Mede", "Mickey Cookies", "Lore Choco Toss", "Guripang Balado", "Crobites Caramel"],
+                dimensions: "330 × 235 × 68 mm",
+                weight: "1.100 Gram",
+                price: 58000,
+                badge: "Paket 3"
+            },
+            {
+                id: 4,
+                name: "Prioritas Dream",
+                image: "Paket 4.jpeg",
+                items: ["Golden Ball", "Lore Choco Toss", "Crunchy Choco Ball", "City Mini Rainbow", "City Mini Stroberi", "Choco Ball"],
+                dimensions: "350 × 250 × 65 mm",
+                weight: "1.000 Gram",
+                price: 56500,
+                badge: "Paket 4"
+            },
+            {
+                id: 5,
+                name: "Royal Coklat (Toples Putar)",
+                image: "Paket 5.jpeg",
+                items: ["City Mini Rainbow", "City Mini Pink", "Choco Ball", "Lore Choco Toss", "Choco Crunchy Ball", "Balisto"],
+                dimensions: "340 × 315 × 65 mm",
+                weight: "1.000 Gram",
+                price: 58000,
+                badge: "Paket 5"
+            },
+            {
+                id: 6,
+                name: "Prioritas Nut-Nut (Kacang)",
+                image: "Paket 6.jpeg",
+                items: ["Kacang Koro Asin", "Kacang Mix", "Pang Pang", "Jagung Marning", "Guripang Balado", "Crobites Caramel"],
+                dimensions: "350 × 250 × 60 mm",
+                weight: "1.000 Gram",
+                price: 53000,
+                badge: "Paket 6"
+            },
+            {
+                id: 7,
+                name: "Chocolart Sirup",
+                image: "Paket 7.jpeg",
+                items: ["Nastar", "Semprit Susu", "Sirup Rasa Jeruk 500 ml"],
+                dimensions: "285 × 215 × 80 mm",
+                weight: "1.000 Gram",
+                price: 38000,
+                badge: "Paket 7"
+            },
+            {
+                id: 8,
+                name: "Paket Festive Mix 6",
+                image: "Paket 8.jpeg",
+                items: ["Wafer Cream Cokelat Raspberry Yoghurt", "Wafer Cream Vanila Milk", "Wafer Roll Cokelat Almond", "Wafer Roll Cokelat Mede"],
+                dimensions: "520 × 345 × 165 mm",
+                weight: "1.900 Gram",
+                price: 115000,
+                badge: "Paket 8",
+                note: "1 Karton isi 6 Bucket Random"
+            }
+        ];
+
+        const FILTERS = [
+            { id: "all", label: "🎁 Semua", icon: "" },
+            { id: "cheapest", label: "💰 Termurah", icon: "" },
+            { id: "expensive", label: "💎 Premium", icon: "" },
+            { id: "heaviest", label: "📦 Terbesar", icon: "" }
+        ];
+
+        const WA_NUMBER = "6285156123765";
+
+        // ===== FORMAT RUPIAH =====
+        function formatRupiah(num) {
+            return "Rp " + num.toLocaleString("id-ID");
+        }
+
+        // ===== HEADER COMPONENT =====
+        function Header() {
+            return (
+                <header className="header">
+                    <div className="header-brand">
+                        BELL<span className="accent">A</span>ROS<span className="accent">A</span>
+                    </div>
+                    <div className="header-sub">✨ Katalog Paket Kue Lebaran ✨</div>
+                </header>
+            );
+        }
+
+        // ===== PROMO BANNER =====
+        function PromoBanner() {
+            return (
+                <div className="promo-banner">
+                    <span className="promo-icon">🌙</span>
+                    <div className="promo-text">
+                        <strong>Spesial Lebaran!</strong> Harga Luar Pulau — tersedia 8 paket pilihan berkualitas premium
+                    </div>
+                </div>
+            );
+        }
+
+        // ===== FILTER BAR =====
+        function FilterBar({ activeFilter, onFilterChange }) {
+            return (
+                <div className="filter-nav">
+                    {FILTERS.map(f => (
+                        <button
+                            key={f.id}
+                            className={"filter-btn" + (activeFilter === f.id ? " active" : "")}
+                            onClick={() => onFilterChange(f.id)}
+                        >
+                            {f.label}
+                        </button>
+                    ))}
+                </div>
+            );
+        }
+
+        // ===== PRODUCT CARD =====
+        function ProductCard({ product, index, onSelect }) {
+            return (
+                <div
+                    className="product-card"
+                    style={{ animationDelay: `${0.05 + index * 0.06}s` }}
+                    onClick={() => onSelect(product)}
+                >
+                    <div className="img-wrapper">
+                        <img
+                            src={product.image}
+                            alt={product.name}
+                            loading="lazy"
+                            decoding="async"
+                        />
+                        <div className="badge">{product.badge}</div>
+                    </div>
+                    <div className="card-body">
+                        <div className="card-title">{product.name}</div>
+                        <div className="card-weight">
+                            <span>⚖️</span> {product.weight}
+                        </div>
+                        <div className="card-price">
+                            <div className="price">
+                                {formatRupiah(product.price)}
+                                <small>/box</small>
+                            </div>
+                            <div className="card-arrow">→</div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ===== PRODUCT MODAL =====
+        function ProductModal({ product, isOpen, onClose, onAddToCart }) {
+            const [qty, setQty] = useState(1);
+
+            useEffect(() => {
+                if (isOpen) {
+                    document.body.style.overflow = "hidden";
+                    setQty(1);
+                } else {
+                    document.body.style.overflow = "";
+                }
+                return () => { document.body.style.overflow = ""; };
+            }, [isOpen]);
+
+            if (!product) return null;
+
+            return (
+                <>
+                    <div
+                        className={"modal-overlay" + (isOpen ? " open" : "")}
+                        onClick={onClose}
+                    />
+                    <div className={"modal" + (isOpen ? " open" : "")}>
+                        <div className="modal-header">
+                            <button className="modal-back-btn" onClick={onClose}>
+                                ←
+                            </button>
+                            <div className="modal-handle" onClick={onClose}>
+                                <span></span>
+                            </div>
+                        </div>
+
+                        <img
+                            className="modal-img"
+                            src={product.image}
+                            alt={product.name}
+                        />
+
+                        <div className="modal-content">
+                            <div className="modal-badge">{product.badge}</div>
+                            <h2 className="modal-title">{product.name}</h2>
+
+                            <div className="modal-specs">
+                                <div className="modal-spec">
+                                    <span className="emoji">📐</span>
+                                    {product.dimensions}
+                                </div>
+                                <div className="modal-spec">
+                                    <span className="emoji">⚖️</span>
+                                    {product.weight}
+                                </div>
+                            </div>
+
+                            <div className="modal-section-title">
+                                🍪 Isi Paket
+                            </div>
+                            <div className="modal-items">
+                                {product.items.map((item, i) => (
+                                    <div key={i} className="modal-item">{item}</div>
+                                ))}
+                            </div>
+
+                            {product.note && (
+                                <div className="modal-note">
+                                    <span>📋</span> {product.note}
+                                </div>
+                            )}
+
+                            <div className="modal-price-row">
+                                <div className="modal-price-label">
+                                    Harga Luar Pulau
+                                    <small>*Kecuali Lampung & Palembang</small>
+                                </div>
+                                <div className="modal-price-value">
+                                    {formatRupiah(product.price)}<small>/box</small>
+                                </div>
+                            </div>
+
+                            <div className="qty-selector">
+                                <span className="qty-label">Jumlah:</span>
+                                <div className="qty-controls">
+                                    <button className="qty-btn" onClick={() => setQty(q => Math.max(1, q - 1))}>−</button>
+                                    <span className="qty-value">{qty}</span>
+                                    <button className="qty-btn" onClick={() => setQty(q => q + 1)}>+</button>
+                                </div>
+                            </div>
+
+                            <button className="modal-order-btn cart-btn" onClick={() => { onAddToCart(product, qty); onClose(); }}>
+                                <span>🛒</span>
+                                Tambah ke Keranjang — {formatRupiah(product.price * qty)}
+                            </button>
+                        </div>
+                    </div>
+                </>
+            );
+        }
+
+        // ===== CART PAGE =====
+        function CartPage({ cart, onUpdateQty, onRemove }) {
+            const [buyerName, setBuyerName] = useState("");
+            const totalItems = cart.reduce((sum, c) => sum + c.qty, 0);
+            const totalPrice = cart.reduce((sum, c) => sum + c.product.price * c.qty, 0);
+
+            const waMessage = encodeURIComponent(
+                `Halo, saya ingin memesan:\n` +
+                `Nama: ${buyerName}\n` +
+                cart.map(c => `${c.product.name} (${c.product.badge}) \u00d7 ${c.qty} box = ${formatRupiah(c.product.price * c.qty)}`).join('\n') +
+                `\nTotal: ${formatRupiah(totalPrice)}\nTerima kasih! \uD83D\uDE4F\uD83C\uDFFB`
+            );
+            const waLink = `https://wa.me/${WA_NUMBER}?text=${waMessage}`;
+
+            return (
+                <div className="page-content">
+                    <div className="page-header-bar">
+                        <h2 className="page-title">🛒 Keranjang Belanja</h2>
+                    </div>
+
+                    {cart.length === 0 ? (
+                        <div className="empty-state" style={{ padding: '60px 20px' }}>
+                            <div className="emoji">🛒</div>
+                            <div className="title">Keranjang kosong</div>
+                            <div className="desc">Tambahkan paket kue favoritmu!</div>
+                        </div>
+                    ) : (
+                        <div className="page-body">
+                            <div className="buyer-name-field">
+                                <label className="buyer-name-label">👤 Nama Pemesan</label>
+                                <input
+                                    className="buyer-name-input"
+                                    type="text"
+                                    placeholder="Masukkan nama Anda"
+                                    value={buyerName}
+                                    onChange={(e) => setBuyerName(e.target.value)}
+                                />
+                            </div>
+
+                            {cart.map(c => (
+                                <div key={c.product.id} className="cart-item">
+                                    <img className="cart-item-img" src={c.product.image} alt={c.product.name} />
+                                    <div className="cart-item-info">
+                                        <div className="cart-item-name">{c.product.name}</div>
+                                        <div className="cart-item-price">{formatRupiah(c.product.price)}/box</div>
+                                        <div className="qty-controls small">
+                                            <button className="qty-btn small" onClick={() => onUpdateQty(c.product.id, c.qty - 1)}>−</button>
+                                            <span className="qty-value">{c.qty}</span>
+                                            <button className="qty-btn small" onClick={() => onUpdateQty(c.product.id, c.qty + 1)}>+</button>
+                                        </div>
+                                    </div>
+                                    <div className="cart-item-right">
+                                        <div className="cart-item-subtotal">{formatRupiah(c.product.price * c.qty)}</div>
+                                        <button className="cart-item-remove" onClick={() => onRemove(c.product.id)}>✕</button>
+                                    </div>
+                                </div>
+                            ))}
+
+                            <div className="cart-total-row">
+                                <div>
+                                    <div className="cart-total-label">Total ({totalItems} item)</div>
+                                </div>
+                                <div className="cart-total-value">{formatRupiah(totalPrice)}</div>
+                            </div>
+
+                            <a href={buyerName.trim() ? waLink : undefined} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}
+                                onClick={(e) => { if (!buyerName.trim()) e.preventDefault(); }}>
+                                <button className={"modal-order-btn" + (!buyerName.trim() ? " disabled" : "")}>
+                                    <span className="wa-icon">💬</span>
+                                    Pesan via WhatsApp
+                                </button>
+                            </a>
+                            {!buyerName.trim() && (
+                                <div className="buyer-name-hint">⚠️ Isi nama pemesan terlebih dahulu</div>
+                            )}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // ===== CONTACT PAGE =====
+        function ContactPage() {
+            const waLink = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent("Halo, saya ingin bertanya tentang paket kue Bellarosa \uD83D\uDE4F\uD83C\uDFFB")}`;
+
+            return (
+                <div className="page-content">
+                    <div className="page-header-bar">
+                        <h2 className="page-title">📞 Kontak Kami</h2>
+                    </div>
+
+                    <div className="page-body">
+                        <div className="contact-card">
+                            <div className="contact-avatar">🎂</div>
+                            <h3 className="contact-name">Bellarosa</h3>
+                            <p className="contact-desc">Katalog Paket Kue Lebaran Premium</p>
+                        </div>
+
+                        <div className="contact-section-title">Hubungi Kami</div>
+
+                        <a href={waLink} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}>
+                            <div className="contact-option">
+                                <div className="contact-option-icon wa">💬</div>
+                                <div className="contact-option-info">
+                                    <div className="contact-option-label">WhatsApp</div>
+                                    <div className="contact-option-value">0851-5612-3765</div>
+                                </div>
+                                <div className="contact-option-arrow">→</div>
+                            </div>
+                        </a>
+
+                        <a href="tel:+6285156123765" style={{ textDecoration: 'none' }}>
+                            <div className="contact-option">
+                                <div className="contact-option-icon phone">📞</div>
+                                <div className="contact-option-info">
+                                    <div className="contact-option-label">Telepon</div>
+                                    <div className="contact-option-value">0851-5612-3765</div>
+                                </div>
+                                <div className="contact-option-arrow">→</div>
+                            </div>
+                        </a>
+
+                        <div className="contact-section-title">Jam Operasional</div>
+                        <div className="contact-info-card">
+                            <div className="contact-info-row">
+                                <span>�</span>
+                                <span>Senin - Sabtu: 08.00 - 17.00 WIB</span>
+                            </div>
+                            <div className="contact-info-row">
+                                <span>🕐</span>
+                                <span>Minggu: Libur</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ===== CART FAB =====
+        function CartFab({ count, onClick }) {
+            return (
+                <button className="cart-fab" aria-label="Keranjang" onClick={onClick}>
+                    🛒
+                    {count > 0 && <span className="cart-fab-badge">{count}</span>}
+                </button>
+            );
+        }
+
+        // ===== BOTTOM NAV =====
+        function BottomNav({ activePage, onPageChange, cartCount }) {
+            return (
+                <nav className="bottom-nav">
+                    <button
+                        className={"nav-item" + (activePage === "home" ? " active" : "")}
+                        onClick={() => onPageChange("home")}
+                    >
+                        <span className="nav-icon">🏠</span>
+                        <span className="nav-label">Beranda</span>
+                    </button>
+                    <button
+                        className={"nav-item" + (activePage === "cart" ? " active" : "")}
+                        onClick={() => onPageChange("cart")}
+                    >
+                        <span className="nav-icon" style={{ position: 'relative' }}>
+                            🛒
+                            {cartCount > 0 && <span className="nav-badge">{cartCount}</span>}
+                        </span>
+                        <span className="nav-label">Keranjang</span>
+                    </button>
+                    <button
+                        className={"nav-item" + (activePage === "contact" ? " active" : "")}
+                        onClick={() => onPageChange("contact")}
+                    >
+                        <span className="nav-icon">📞</span>
+                        <span className="nav-label">Kontak</span>
+                    </button>
+                </nav>
+            );
+        }
+
+        // ===== MAIN APP =====
+        function App() {
+            const [activePage, setActivePage] = useState("home");
+            const [activeFilter, setActiveFilter] = useState("all");
+            const [selectedProduct, setSelectedProduct] = useState(null);
+            const [modalOpen, setModalOpen] = useState(false);
+            const [cart, setCart] = useState([]);
+
+            const filteredProducts = useMemo(() => {
+                const sorted = [...PRODUCTS];
+                switch (activeFilter) {
+                    case "cheapest":
+                        sorted.sort((a, b) => a.price - b.price);
+                        break;
+                    case "expensive":
+                        sorted.sort((a, b) => b.price - a.price);
+                        break;
+                    case "heaviest":
+                        sorted.sort((a, b) => {
+                            const wA = parseInt(a.weight.replace(/\D/g, ""));
+                            const wB = parseInt(b.weight.replace(/\D/g, ""));
+                            return wB - wA;
+                        });
+                        break;
+                    default:
+                        break;
+                }
+                return sorted;
+            }, [activeFilter]);
+
+            const handleSelect = useCallback((product) => {
+                setSelectedProduct(product);
+                setModalOpen(true);
+            }, []);
+
+            const handleClose = useCallback(() => {
+                setModalOpen(false);
+                setTimeout(() => setSelectedProduct(null), 400);
+            }, []);
+
+            const handleFilterChange = useCallback((id) => {
+                setActiveFilter(id);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, []);
+
+            const handleAddToCart = useCallback((product, qty) => {
+                setCart(prev => {
+                    const existing = prev.find(c => c.product.id === product.id);
+                    if (existing) {
+                        return prev.map(c =>
+                            c.product.id === product.id
+                                ? { ...c, qty: c.qty + qty }
+                                : c
+                        );
+                    }
+                    return [...prev, { product, qty }];
+                });
+            }, []);
+
+            const handleUpdateQty = useCallback((productId, newQty) => {
+                if (newQty <= 0) {
+                    setCart(prev => prev.filter(c => c.product.id !== productId));
+                } else {
+                    setCart(prev => prev.map(c =>
+                        c.product.id === productId ? { ...c, qty: newQty } : c
+                    ));
+                }
+            }, []);
+
+            const handleRemoveFromCart = useCallback((productId) => {
+                setCart(prev => prev.filter(c => c.product.id !== productId));
+            }, []);
+
+            const totalCartItems = cart.reduce((sum, c) => sum + c.qty, 0);
+
+            const handlePageChange = useCallback((page) => {
+                setActivePage(page);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, []);
+
+            return (
+                <>
+                    {activePage === "home" && (
+                        <>
+                            <Header />
+                            <PromoBanner />
+                            <FilterBar
+                                activeFilter={activeFilter}
+                                onFilterChange={handleFilterChange}
+                            />
+                            <div className="product-count">
+                                Menampilkan <span>{filteredProducts.length}</span> paket
+                                {activeFilter !== "all" && (
+                                    <> — diurutkan {
+                                        activeFilter === "cheapest" ? "termurah" :
+                                            activeFilter === "expensive" ? "termahal" :
+                                                "terbesar"
+                                    }</>
+                                )}
+                            </div>
+                            <div className="product-grid">
+                                {filteredProducts.length > 0 ? (
+                                    filteredProducts.map((product, i) => (
+                                        <ProductCard
+                                            key={product.id}
+                                            product={product}
+                                            index={i}
+                                            onSelect={handleSelect}
+                                        />
+                                    ))
+                                ) : (
+                                    <div className="empty-state">
+                                        <div className="emoji">🔍</div>
+                                        <div className="title">Tidak ada paket</div>
+                                        <div className="desc">Coba filter lainnya</div>
+                                    </div>
+                                )}
+                            </div>
+                        </>
+                    )}
+
+                    {activePage === "cart" && (
+                        <CartPage
+                            cart={cart}
+                            onUpdateQty={handleUpdateQty}
+                            onRemove={handleRemoveFromCart}
+                        />
+                    )}
+
+                    {activePage === "contact" && (
+                        <ContactPage />
+                    )}
+
+                    <ProductModal
+                        product={selectedProduct}
+                        isOpen={modalOpen}
+                        onClose={handleClose}
+                        onAddToCart={handleAddToCart}
+                    />
+
+                    <CartFab count={totalCartItems} onClick={() => handlePageChange("cart")} />
+
+                    <footer className="copyright">
+                        © 2025 Bellarosa. Dibuat oleh{' '}
+                        <a href="https://instagram.com/madenp_" target="_blank" rel="noopener noreferrer">@madenp_</a>
+                    </footer>
+
+                    <BottomNav
+                        activePage={activePage}
+                        cartCount={totalCartItems}
+                        onPageChange={handlePageChange}
+                    />
+                </>
+            );
+        }
+
+        // ===== RENDER =====
+        const root = ReactDOM.createRoot(document.getElementById("root"));
+        root.render(<App />);
+    </script>
+
+</body>
+
+</html>
